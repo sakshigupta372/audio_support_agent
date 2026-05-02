@@ -1,0 +1,55 @@
+# --- Secrets ---
+.env
+*.env.local
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.Python
+build/
+dist/
+*.egg
+
+# --- Virtualenvs ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Test / coverage ---
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# --- Vector store / large model artifacts ---
+chroma_db/
+data/chroma_db/
+*.bin
+*.pt
+*.onnx
+~/.cache/whisper/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# --- Streamlit ---
+.streamlit/secrets.toml
+
+# --- Audio temp artifacts from manual testing ---
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.flac
+!tests/**/*.wav
+!tests/**/*.mp3

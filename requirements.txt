@@ -1,0 +1,71 @@
+# Core API framework
+fastapi>=0.104.1
+uvicorn[standard]>=0.24.0
+
+# LLM and Agent framework (required)
+# Pinned to the 0.3 line because the agent uses the legacy ReAct API
+# (`create_react_agent` from `langchain.agents`), which was removed in v1.x.
+langchain>=0.3.0,<0.4
+langchain-openai>=0.2.0,<0.4
+langchain-community>=0.3.0,<0.4
+openai>=1.3.0
+
+# STT – OpenAI Whisper (local inference, no API key needed)
+openai-whisper>=20231117
+# ffmpeg binary bundled as a Python wheel – avoids requiring a system-wide
+# ffmpeg install on Windows (used as a fallback by `src/stt/base_stt.py`).
+imageio-ffmpeg>=0.4.9
+ffmpeg-python>=0.2.0
+
+# TTS – Microsoft Edge TTS (free, no API key needed)
+edge-tts>=6.1.9
+
+# Vector stores and embeddings (for RAG) – Required
+chromadb>=0.4.18
+sentence-transformers>=2.2.2
+
+# HTTP client and file handling
+httpx>=0.25.0
+python-multipart>=0.0.6
+aiofiles>=23.2.1
+
+# Environment and configuration
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Audio processing utilities
+pydub>=0.25.1
+soundfile>=0.12.1
+numpy>=1.24.0
+
+# Streamlit UI dependencies
+streamlit>=1.28.0
+sounddevice>=0.4.6
+requests>=2.31.0
+
+# Async helpers
+anyio>=4.0.0
+
+# Development / testing
+pytest>=7.4.3
+pytest-asyncio>=0.21.1
+black>=23.11.0
+flake8>=6.1.0
+
+# -----------------------------------------------------------------------
+# Optional STT alternatives (uncomment to use instead of Whisper)
+# -----------------------------------------------------------------------
+# deepgram-sdk>=3.3.6          # Deepgram API – free $200 credits
+# assemblyai>=0.21.0           # AssemblyAI API
+# transformers>=4.35.0         # Hugging Face Wav2Vec2, etc.
+# torch>=2.0.0
+# torchaudio>=2.0.0
+# vosk>=0.3.45
+
+# -----------------------------------------------------------------------
+# Optional TTS alternatives (uncomment to use instead of Edge TTS)
+# -----------------------------------------------------------------------
+# elevenlabs>=1.0.0            # ElevenLabs API – free 10 k chars/month
+# TTS>=0.20.0                  # Coqui TTS (local)
+# parler-tts>=0.1.0            # Parler TTS (Hugging Face)
