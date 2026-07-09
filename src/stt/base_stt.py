@@ -93,18 +93,36 @@ class STTService(BaseSTT):
         super().__init__(config)
         self.client = None          # whisper.Model instance
         self._model_name = None
+        self._lazy_load = bool(self.config.get("lazy_load", False))
+
+    def _load_model(self) -> None:
+        """Load Whisper model into memory (called eagerly or lazily)."""
+        _ensure_ffmpeg_on_path()
+        import whisper
+
+        self._model_name = self.config.get("model", "base")
+        logger.info(f"Loading Whisper model '{self._model_name}' …")
+        self.client = whisper.load_model(self._model_name)
+        logger.info(f"Whisper model '{self._model_name}' loaded successfully.")
 
     async def initialize(self) -> None:
-        """Load the Whisper model into memory."""
-        try:
-            _ensure_ffmpeg_on_path()
-            import whisper
+        """
+        Initialize STT.
 
-            self._model_name = self.config.get("model", "base")
-            logger.info(f"Loading Whisper model '{self._model_name}' …")
-            self.client = whisper.load_model(self._model_name)
+        If `lazy_load` is true, defer model allocation until first audio
+        transcription. This is useful for very low-memory deployments.
+        """
+        try:
+            if self._lazy_load:
+                self._model_name = self.config.get("model", "base")
+                logger.info(
+                    f"STT lazy-load enabled; Whisper '{self._model_name}' "
+                    "will load on first transcription request."
+                )
+                _ensure_ffmpeg_on_path()
+            else:
+                self._load_model()
             self.is_initialized = True
-            logger.info(f"Whisper model '{self._model_name}' loaded successfully.")
 
         except ImportError:
             raise ImportError(
@@ -169,6 +187,10 @@ class STTService(BaseSTT):
 
         if not audio_bytes:
             raise ValueError("audio_bytes must not be empty.")
+
+        # Lazy-load mode: allocate Whisper only when audio endpoint is used.
+        if self.client is None:
+            self._load_model()
 
         language = kwargs.get("language", None)
         transcribe_options: Dict[str, Any] = {}

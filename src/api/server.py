@@ -64,6 +64,28 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+def _default_whisper_model() -> str:
+    """
+    Pick a safe Whisper default for the current runtime.
+
+    - Render free tier has a 512 MB memory limit and typically OOMs on
+      Whisper `base`, so default to `tiny` there.
+    - Everywhere else (local dev, HF Spaces, larger hosts), keep `base`.
+    """
+    if os.getenv("RENDER", "").lower() == "true":
+        return "tiny"
+    return "base"
+
+
+def _default_stt_lazy_load() -> bool:
+    """
+    Enable STT lazy-load on Render by default to avoid startup OOM on free tier.
+    """
+    if os.getenv("RENDER", "").lower() == "true":
+        return True
+    return False
+
+
 # ---------------------------------------------------------------------------
 # Request / Response models
 # ---------------------------------------------------------------------------
@@ -157,8 +179,15 @@ async def startup_event():
 
         stt_config = {
             # Whisper model size: tiny | base | small | medium | large
-            # 'base' is a good default (~74 MB, downloaded once automatically)
-            "model": os.getenv("WHISPER_MODEL", "base"),
+            # Render free tier memory is tight, so default there is `tiny`.
+            # Set WHISPER_MODEL explicitly to override this behavior.
+            "model": os.getenv("WHISPER_MODEL", _default_whisper_model()),
+            # Render free tier can still OOM while loading tiny at startup.
+            # Lazy-load defers Whisper allocation until the first audio request.
+            "lazy_load": os.getenv(
+                "STT_LAZY_LOAD",
+                str(_default_stt_lazy_load()).lower(),
+            ).lower() == "true",
         }
 
         llm_config = {
