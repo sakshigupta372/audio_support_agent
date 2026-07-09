@@ -15,6 +15,8 @@ short_description: STT → LLM (RAG) → TTS voice support agent (Whisper + Edge
 A modular audio-based customer support agent that uses Speech-to-Text (STT), Large Language Model (LLM) with Retrieval-Augmented Generation (RAG), and Text-to-Speech (TTS) technologies.
 
 > **Deploying to Hugging Face Spaces?** See [`DEPLOY.md`](./DEPLOY.md) for step-by-step instructions.
+>
+> **Live Streamlit app:** [https://sakshigupta372-audio-support-agent-streamlit-app-ay5cui.streamlit.app/](https://sakshigupta372-audio-support-agent-streamlit-app-ay5cui.streamlit.app/)
 
 ## Project Overview
 
