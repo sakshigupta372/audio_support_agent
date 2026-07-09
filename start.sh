@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Container entrypoint for Hugging Face Spaces.
-# Launches FastAPI in the background, waits for it to become healthy, then
-# hands the foreground process over to Streamlit on port 7860.
+# Container entrypoint. Works on both Hugging Face Spaces and Render.com.
+# - Launches FastAPI in the background on :8000 (internal only)
+# - Waits for FastAPI /health
+# - Execs Streamlit in the foreground on ${PORT:-7860}
+#     * Render injects PORT=10000
+#     * HF Spaces uses 7860 (declared in README frontmatter)
 # =============================================================================
 set -e
+
+PUBLIC_PORT="${PORT:-7860}"
 
 echo "[start] Launching FastAPI backend on :8000 ..."
 uvicorn src.api.server:app \
@@ -26,10 +31,10 @@ for i in $(seq 1 60); do
     sleep 2
 done
 
-echo "[start] Launching Streamlit UI on :7860 ..."
+echo "[start] Launching Streamlit UI on :${PUBLIC_PORT} ..."
 exec streamlit run streamlit_app.py \
     --server.address=0.0.0.0 \
-    --server.port=7860 \
+    --server.port="${PUBLIC_PORT}" \
     --server.headless=true \
     --server.enableCORS=false \
     --server.enableXsrfProtection=false \

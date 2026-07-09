@@ -1,9 +1,14 @@
 # =============================================================================
-# Audio Customer Support Agent - Hugging Face Spaces (Docker SDK)
+# Audio Customer Support Agent
+# Dual-platform Docker image: works on Hugging Face Spaces AND Render.com.
 # =============================================================================
 # Runs two processes inside one container:
-#   - FastAPI backend on port 8000 (internal)
-#   - Streamlit UI on port 7860   (exposed to HF, this is what visitors see)
+#   - FastAPI backend on port 8000  (internal)
+#   - Streamlit UI on ${PORT:-7860} (exposed; Render sets PORT, HF uses 7860)
+#
+# Build args (override with `--build-arg` or in render.yaml / HF Space):
+#   WHISPER_MODEL   default 'base' (HF has 16 GB RAM). Set to 'tiny' on
+#                   Render free (512 MB RAM) to avoid OOM at model load.
 # =============================================================================
 
 FROM python:3.12-slim
@@ -37,18 +42,21 @@ COPY --chown=user:user requirements.txt ./
 RUN pip install --no-cache-dir --upgrade pip \
  && pip install --no-cache-dir -r requirements.txt
 
-# ---- Pre-download Whisper 'base' model at build time -----------------------
-# Saves ~30s on every cold start. Model is ~139 MB.
-RUN python -c "import whisper; whisper.load_model('base')"
+# ---- Pre-download the Whisper model at build time --------------------------
+# Saves ~30s on every cold start. Default 'base' (139 MB) for HF Spaces;
+# override with --build-arg WHISPER_MODEL=tiny for Render's 512 MB free tier.
+ARG WHISPER_MODEL=base
+ENV WHISPER_MODEL=${WHISPER_MODEL}
+RUN python -c "import whisper; whisper.load_model('${WHISPER_MODEL}')"
 
 # ---- Copy source code ------------------------------------------------------
 COPY --chown=user:user . .
 
-# Make the start script executable
+# Make the start script executable (redundant with +x from git, but safe)
 RUN chmod +x start.sh
 
 # ---- Runtime ---------------------------------------------------------------
-# Hugging Face Spaces maps public traffic to app_port (see README frontmatter).
+# Streamlit binds to ${PORT:-7860}. Render injects PORT=10000, HF uses 7860.
 EXPOSE 7860
 
 CMD ["./start.sh"]

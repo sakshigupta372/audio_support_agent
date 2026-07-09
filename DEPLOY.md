@@ -1,3 +1,84 @@
+# Deployment Guide
+
+This project ships with everything needed to deploy on either
+**[Render.com](#deploying-to-rendercom)** or
+**[Hugging Face Spaces](#deploying-to-hugging-face-spaces)**. The exact same
+`Dockerfile` + `start.sh` work on both platforms.
+
+| | Render (free) | Hugging Face Spaces (free) |
+|---|---|---|
+| RAM | 512 MB | 16 GB |
+| CPU | 0.1 vCPU | 2 vCPU |
+| Whisper model | `tiny` (72 MB) | `base` (139 MB) |
+| Sleeps when idle? | Yes, after 15 min | Yes, after ~10 min |
+| Credit card? | No | No |
+| Deploy method | Blueprint (`render.yaml`) | Git push to Space repo |
+| Setup effort | ⭐ Easiest | Easy |
+
+**TL;DR:** if you want the simplest possible deploy, go with **Render**. If you
+want more RAM and faster Whisper, go with **HF Spaces**.
+
+---
+
+# Deploying to Render.com
+
+The repo contains a `render.yaml` Blueprint — Render reads it and provisions
+the service automatically. Nothing else to configure.
+
+## Step 1 — Sign up
+
+1. Go to <https://render.com> and sign in with your GitHub account (fastest).
+2. Authorize Render to read your GitHub repositories when prompted.
+
+## Step 2 — Create a Blueprint from the repo
+
+1. Click **New +** (top right) → **Blueprint**.
+2. Select the repository **`sakshigupta372/audio_support_agent`**.
+3. Render will detect `render.yaml` and show a preview:
+   - Service name: `audio-support-agent`
+   - Type: **Web Service** (Docker)
+   - Plan: **Free** (512 MB RAM)
+   - Whisper model: **tiny** (fits in free tier)
+4. Click **Apply**.
+
+## Step 3 — Add your OpenAI key (optional)
+
+1. Once created, open the service → **Environment** tab.
+2. Find `OPENAI_API_KEY` (already listed but empty).
+3. Click **Edit**, paste your `sk-...` key, click **Save Changes**.
+4. Render will redeploy automatically.
+
+> No OpenAI credit? Skip this step — the agent auto-detects a missing or
+> quota-exhausted key and falls back to serving RAG results directly.
+
+## Step 4 — Watch the build
+
+1. Open the service → **Events** tab (auto-refreshes).
+2. First deploy takes **~8–12 min** on the free tier (installing torch,
+   downloading Whisper tiny).
+3. Look for "Deploy live" → your app is up at:
+   `https://audio-support-agent.onrender.com` (or a similar auto-generated URL
+   shown in the header).
+
+## Step 5 — Use the deployed app
+
+- **Sidebar → Check Server Status** should show *All components ready*.
+- **Text Chat tab** → try *"What is your return policy?"*
+- **Audio Chat tab** → upload a short `.wav` / `.mp3` file (mic recording
+  won't work in the cloud — that's a browser/OS limit).
+
+## Render caveats
+
+- **Free tier sleeps after 15 min idle.** The first request after a sleep
+  takes ~30–60 s to wake up. Upgrade to Starter ($7/mo) to keep it warm.
+- **Whisper `tiny` is less accurate than `base`.** If you move to a Starter
+  plan, edit `render.yaml`, change `WHISPER_MODEL: tiny` to `base` in both
+  places, and push — Render will rebuild.
+- **Cold-start memory pressure.** If the service OOMs on boot, upgrade the
+  plan or make sure `WHISPER_MODEL: tiny` is set.
+
+---
+
 # Deploying to Hugging Face Spaces
 
 This project ships with everything needed to deploy on

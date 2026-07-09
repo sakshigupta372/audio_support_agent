@@ -1,0 +1,46 @@
+# =============================================================================
+# Render.com Blueprint for the Audio Customer Support Agent
+# =============================================================================
+# Deploys the full STT (Whisper) -> LLM (LangChain + ChromaDB RAG) -> TTS
+# (Edge TTS) pipeline as a single Docker web service.
+#
+# How to use:
+#   1. Push this file to GitHub (already in the repo).
+#   2. Sign in at https://render.com and click "New +" -> "Blueprint".
+#   3. Point it at your GitHub repo. Render reads this file and creates the
+#      service automatically.
+#   4. Add OPENAI_API_KEY under Environment -> Secret Files/Env (optional; the
+#      agent gracefully falls back to RAG-only if the key is missing).
+# =============================================================================
+
+services:
+  - type: web
+    name: audio-support-agent
+    runtime: docker
+    plan: free                # 512 MB RAM, 0.1 CPU, sleeps after 15 min idle
+    region: oregon            # closest free region for most users; change if needed
+    branch: main
+    autoDeploy: true          # redeploy on every push to main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Whisper 'tiny' (~72 MB) fits comfortably in the free 512 MB RAM.
+    # Upgrade this to 'base' if you move to a Starter plan or higher.
+    dockerBuildArgs:
+      WHISPER_MODEL: tiny
+    healthCheckPath: /
+    envVars:
+      - key: WHISPER_MODEL
+        value: tiny
+      - key: OPENAI_MODEL
+        value: gpt-3.5-turbo
+      - key: LLM_TEMPERATURE
+        value: "0.7"
+      - key: EDGE_TTS_VOICE
+        value: en-US-AriaNeural
+      - key: LOG_LEVEL
+        value: INFO
+      # OPENAI_API_KEY is a secret and must be set manually in the Render
+      # dashboard: Service -> Environment -> Add Environment Variable.
+      # Marking sync: false tells Render "this value is managed by hand".
+      - key: OPENAI_API_KEY
+        sync: false
