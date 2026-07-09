@@ -69,6 +69,9 @@ class CustomerSupportAgent(BaseAgent):
         self.agent = None
         self.agent_executor = None
         self.knowledge_base = None
+        self.collection = None
+        self.chroma_client = None
+        self._kb_lazy_load = bool(self.config.get("lazy_kb_load", False))
 
     async def initialize(self) -> None:
         """Initialize the LLM, knowledge base, tools, and ReAct agent."""
@@ -90,8 +93,11 @@ class CustomerSupportAgent(BaseAgent):
             else:
                 logger.warning("No valid LLM API key found. Agent will use RAG-only fallback mode.")
 
-            # Set up knowledge base
-            await self._setup_knowledge_base()
+            # Set up knowledge base (or defer on low-memory hosts).
+            if self._kb_lazy_load:
+                logger.info("KB lazy-load enabled; ChromaDB will initialize on first query.")
+            else:
+                await self._setup_knowledge_base()
 
             # Build tools and agent
             tools = await self._create_tools()
@@ -288,6 +294,8 @@ class CustomerSupportAgent(BaseAgent):
         Async wrapper around _rag_search_sync.
         Used by kb_test.py and as the async Tool coroutine.
         """
+        if self.collection is None:
+            await self._setup_knowledge_base()
         return self._rag_search_sync(query)
 
     async def _create_tools(self) -> List[Tool]:

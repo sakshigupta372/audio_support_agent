@@ -86,6 +86,16 @@ def _default_stt_lazy_load() -> bool:
     return False
 
 
+def _default_kb_lazy_load() -> bool:
+    """
+    Enable KB lazy-load on Render by default to avoid startup OOM from
+    sentence-transformer model initialization in Chroma.
+    """
+    if os.getenv("RENDER", "").lower() == "true":
+        return True
+    return False
+
+
 # ---------------------------------------------------------------------------
 # Request / Response models
 # ---------------------------------------------------------------------------
@@ -195,6 +205,11 @@ async def startup_event():
             "api_key": os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY"),
             "model": os.getenv("OPENAI_MODEL", "gpt-3.5-turbo"),
             "temperature": float(os.getenv("LLM_TEMPERATURE", "0.7")),
+            # On Render free tier, defer KB/embedding model load until first query.
+            "lazy_kb_load": os.getenv(
+                "KB_LAZY_LOAD",
+                str(_default_kb_lazy_load()).lower(),
+            ).lower() == "true",
         }
 
         tts_config = {

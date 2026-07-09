@@ -32,9 +32,12 @@ import streamlit as st
 try:
     import sounddevice as sd
     AUDIO_RECORDING_AVAILABLE = True
-except ImportError:
+except (ImportError, OSError):
     AUDIO_RECORDING_AVAILABLE = False
-    st.warning("Audio recording not available. Install sounddevice: `pip install sounddevice`")
+    st.warning(
+        "Audio recording not available in this environment (missing PortAudio). "
+        "Upload an audio file instead."
+    )
 
 # Configuration
 DEFAULT_SERVER_URL = "http://localhost:8000"
