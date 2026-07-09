@@ -1,6 +1,20 @@
+---
+title: Audio Customer Support Agent
+emoji: 🎙️
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+license: mit
+short_description: STT → LLM (RAG) → TTS voice support agent (Whisper + Edge TTS)
+---
+
 # Audio Customer Support Agent
 
 A modular audio-based customer support agent that uses Speech-to-Text (STT), Large Language Model (LLM) with Retrieval-Augmented Generation (RAG), and Text-to-Speech (TTS) technologies.
+
+> **Deploying to Hugging Face Spaces?** See [`DEPLOY.md`](./DEPLOY.md) for step-by-step instructions.
 
 ## Project Overview
 

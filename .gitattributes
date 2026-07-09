@@ -1,0 +1,4 @@
+# Force LF line endings for shell scripts and Dockerfiles so they run in Linux
+# containers even when authored/edited on Windows.
+*.sh        text eol=lf
+Dockerfile  text eol=lf

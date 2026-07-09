@@ -42,6 +42,11 @@ data/chroma_db/
 Thumbs.db
 __MACOSX/
 
+# --- Archives (source zips, releases, backups) ---
+*.zip
+*.tar.gz
+*.7z
+
 # --- Streamlit ---
 .streamlit/secrets.toml
 
